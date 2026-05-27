@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockEscola — Guia Backend</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b0f14;--surface:#111720;--border:#1e2d40;--accent:#22c55e;--accent2:#4ade80;--blue:#3b82f6;--yellow:#f59e0b;--red:#ef4444;--purple:#a855f7;--text:#e2e8f0;--muted:#64748b;--faint:#1a2535;}
+  *{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;font-size:14px;line-height:1.7;overflow-x:hidden;}
+  .sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:var(--surface);border-right:1px solid var(--border);padding:32px 0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+  .logo{padding:0 24px 28px;border-bottom:1px solid var(--border);}
+  .badge{display:inline-block;background:var(--accent);color:#052e16;font-size:9px;padding:2px 7px;border-radius:4px;letter-spacing:1px;margin-bottom:10px;text-transform:uppercase;font-weight:700;}
+  .logo h1{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;}
+  .logo span{color:var(--accent);}
+  .logo p{color:var(--muted);font-size:11px;margin-top:4px;}
+  nav{padding:20px 0;flex:1;}
+  .nl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:12px 24px 6px;display:block;}
+  nav a{display:flex;align-items:center;gap:8px;padding:7px 24px;color:var(--muted);text-decoration:none;font-size:12px;transition:all .15s;}
+  nav a:hover,nav a.active{background:var(--faint);color:var(--text);}
+  nav a.active{color:var(--accent);border-right:2px solid var(--accent);}
+  .sf{padding:16px 24px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);}
+  .main{margin-left:240px;min-height:100vh;padding:0 48px 80px;max-width:900px;}
+  .hero{padding:64px 0 48px;border-bottom:1px solid var(--border);}
+  .hero .tag{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--accent2);font-size:11px;padding:4px 12px;border-radius:20px;margin-bottom:20px;}
+  .hero h2{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:12px;}
+  .hero h2 em{color:var(--accent);font-style:normal;}
+  .hero p{color:var(--muted);font-size:13px;max-width:500px;line-height:1.8;}
+  section{padding:48px 0 0;}
+  section+section{border-top:1px solid var(--border);margin-top:48px;}
+  .stag{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;}
+  h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:8px;}
+  .sdesc{color:var(--muted);font-size:13px;margin-bottom:24px;max-width:520px;}
+  .cb{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:12px;}
+  .cb+.cb{margin-top:10px;}
+  .ch{background:var(--faint);padding:9px 16px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+  .cd{width:8px;height:8px;border-radius:50%;}
+  pre{padding:16px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);overflow-x:auto;line-height:1.8;}
+  .kw{color:#7dd3fc;}.str{color:var(--accent2);}.cm{color:var(--muted);}.num{color:var(--yellow);}.pu{color:#c084fc;}.fn{color:#f472b6;}.cl{color:#fbbf24;}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;}
+  .card h4{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;}
+  .card p{font-size:12px;color:var(--muted);}
+  .ftree{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;font-size:12px;line-height:2;}
+  .tip{border-radius:8px;padding:12px 16px;font-size:12px;margin-top:12px;}
+  .tip-blue{background:rgba(59,130,246,.07);border:1px solid rgba(59,130,246,.2);color:#93c5fd;}
+  .tip-green{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);color:#86efac;}
+  .tip-yellow{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);color:#fcd34d;}
+  .tip-red{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:#fca5a5;}
+  .tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px;}
+  .tbl th{background:var(--faint);color:var(--muted);text-align:left;padding:8px 12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:500;}
+  .tbl td{padding:8px 12px;border-bottom:1px solid rgba(30,45,64,.5);color:var(--text);}
+  .tbl tr:hover td{background:var(--faint);}
+  @media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;padding:24px;}.grid2{grid-template-columns:1fr;}.hero h2{font-size:26px;}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="badge">⚙️ Backend</div>
+    <h1>Guia <span>Back</span></h1>
+    <p>Node.js + Express + Prisma</p>
+  </div>
+  <nav>
+    <span class="nl">Começo</span>
+    <a href="#setup">Setup do Projeto</a>
+    <a href="#estrutura">Estrutura de Pastas</a>
+    <a href="#appjs">app.js</a>
+    <span class="nl">Banco</span>
+    <a href="#prisma">Prisma e Schema</a>
+    <a href="#migration">Migrations</a>
+    <span class="nl">Auth</span>
+    <a href="#jwt">JWT — Gerar Token</a>
+    <a href="#middleware">Middleware de Auth</a>
+    <a href="#perfil">Middleware de Perfil</a>
+    <span class="nl">Rotas</span>
+    <a href="#rotas">Estrutura de Rotas</a>
+    <a href="#materiais">Controller Materiais</a>
+    <a href="#pedidos">Controller Pedidos</a>
+    <a href="#dashboard">Controller Dashboard</a>
+    <span class="nl">Serviços</span>
+    <a href="#groq">Groq (IA)</a>
+    <a href="#whatsapp">WhatsApp</a>
+    <span class="nl">Extras</span>
+    <a href="#erros">Padrão de Erros</a>
+    <a href="#env">Variáveis .env</a>
+  </nav>
+  <div class="sf">stockescola · backend</div>
+</aside>
+
+<main class="main">
+
+  <div class="hero">
+    <div class="tag">⚙️ Guia Prático</div>
+    <h2>Guia do <em>Backend</em></h2>
+    <p>Do zero até a API completa — setup, autenticação JWT, middleware de perfil, Prisma, IA com Groq e notificação via WhatsApp.</p>
+  </div>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <p class="stag">01 — Começo</p>
+    <h3>Setup do Projeto</h3>
+    <p class="sdesc">Execute os comandos abaixo para criar e configurar o backend.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>terminal</div>
+    <pre><span class="cm"># 1. Criar o projeto</span>
+<span class="kw">mkdir</span> backend && <span class="kw">cd</span> backend
+<span class="kw">npm</span> init -y
+
+<span class="cm"># 2. Instalar dependências principais</span>
+<span class="kw">npm</span> install express prisma @prisma/client bcryptjs jsonwebtoken dotenv cors
+<span class="kw">npm</span> install groq-sdk
+
+<span class="cm"># 3. Dev dependencies</span>
+<span class="kw">npm</span> install -D nodemon
+
+<span class="cm"># 4. Iniciar o Prisma</span>
+<span class="kw">npx</span> prisma init</pre></div>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>package.json — adicione em scripts</div>
+    <pre>{
+  <span class="str">"scripts"</span>: {
+    <span class="str">"dev"</span>: <span class="num">"nodemon src/app.js"</span>,
+    <span class="str">"start"</span>: <span class="num">"node src/app.js"</span>
+  }
+}</pre></div>
+  </section>
+
+  <!-- ESTRUTURA -->
+  <section id="estrutura">
+    <p class="stag">02 — Organização</p>
+    <h3>Estrutura de Pastas</h3>
+    <p class="sdesc">Como organizar tudo dentro de <code>src/</code>.</p>
+    <div class="ftree">
+<span class="kw">backend/</span>
+├── <span class="str">prisma/</span>
+│   └── schema.prisma     <span class="cm"># modelagem do banco</span>
+├── <span class="str">src/</span>
+│   ├── <span class="str">controllers/</span>    <span class="cm"># lógica de negócio</span>
+│   │   ├── auth.controller.js
+│   │   ├── materiais.controller.js
+│   │   ├── pedidos.controller.js
+│   │   ├── compras.controller.js
+│   │   ├── dashboard.controller.js
+│   │   └── ia.controller.js
+│   ├── <span class="str">routes/</span>         <span class="cm"># definição das rotas</span>
+│   │   ├── auth.routes.js
+│   │   ├── materiais.routes.js
+│   │   ├── pedidos.routes.js
+│   │   └── ia.routes.js
+│   ├── <span class="str">middlewares/</span>    <span class="cm"># auth e permissões</span>
+│   │   ├── auth.middleware.js
+│   │   └── perfil.middleware.js
+│   ├── <span class="str">services/</span>       <span class="cm"># integrações externas</span>
+│   │   ├── groq.service.js
+│   │   └── whatsapp.service.js
+│   └── app.js
+├── .env
+└── package.json
+    </div>
+  </section>
+
+  <!-- APP.JS -->
+  <section id="appjs">
+    <p class="stag">03 — Entrada</p>
+    <h3>app.js — Ponto de entrada</h3>
+    <p class="sdesc">Configura o Express, registra os middlewares globais e todas as rotas.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/app.js</div>
+    <pre><span class="kw">import</span> express <span class="kw">from</span> <span class="str">'express'</span>
+<span class="kw">import</span> cors <span class="kw">from</span> <span class="str">'cors'</span>
+<span class="kw">import</span> <span class="str">'dotenv/config'</span>
+
+<span class="kw">import</span> authRoutes <span class="kw">from</span> <span class="str">'./routes/auth.routes.js'</span>
+<span class="kw">import</span> materiaisRoutes <span class="kw">from</span> <span class="str">'./routes/materiais.routes.js'</span>
+<span class="kw">import</span> pedidosRoutes <span class="kw">from</span> <span class="str">'./routes/pedidos.routes.js'</span>
+<span class="kw">import</span> iaRoutes <span class="kw">from</span> <span class="str">'./routes/ia.routes.js'</span>
+
+<span class="kw">const</span> app = express()
+app.use(cors())
+app.use(express.json())
+
+app.use(<span class="str">'/auth'</span>, authRoutes)
+app.use(<span class="str">'/materiais'</span>, materiaisRoutes)
+app.use(<span class="str">'/pedidos'</span>, pedidosRoutes)
+app.use(<span class="str">'/ia'</span>, iaRoutes)
+
+app.listen(process.env.<span class="pu">PORT</span> || <span class="num">3333</span>, () =&gt; {
+  console.log(<span class="str">'🚀 Servidor rodando'</span>)
+})</pre></div>
+    <div class="tip tip-yellow">⚠️ Para usar <code>import</code> no Node, adicione <code>"type": "module"</code> no seu <code>package.json</code>.</div>
+  </section>
+
+  <!-- PRISMA -->
+  <section id="prisma">
+    <p class="stag">04 — Banco de Dados</p>
+    <h3>Prisma Schema</h3>
+    <p class="sdesc">Define as tabelas do banco. O Prisma converte isso em SQL automaticamente.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>prisma/schema.prisma</div>
+    <pre><span class="kw">generator</span> client {
+  provider = <span class="str">"prisma-client-js"</span>
+}
+
+<span class="kw">datasource</span> db {
+  provider = <span class="str">"postgresql"</span>
+  url      = env(<span class="str">"DATABASE_URL"</span>)
+}
+
+<span class="kw">model</span> <span class="cl">Usuario</span> {
+  id           <span class="pu">Int</span>    @id @default(autoincrement())
+  nome         <span class="pu">String</span>
+  email        <span class="pu">String</span> @unique
+  senha_hash   <span class="pu">String</span>
+  perfil       <span class="cl">Perfil</span>
+  telefone_zap <span class="pu">String</span>?
+  pedidos      <span class="cl">Pedido</span>[] @relation(<span class="str">"Solicitante"</span>)
+  aprovacoes   <span class="cl">Pedido</span>[] @relation(<span class="str">"Aprovador"</span>)
+}
+
+<span class="kw">model</span> <span class="cl">Material</span> {
+  id               <span class="pu">Int</span>    @id @default(autoincrement())
+  nome             <span class="pu">String</span>
+  categoria        <span class="pu">String</span>
+  unidade          <span class="pu">String</span>
+  quantidade_atual <span class="pu">Int</span>   @default(0)
+  estoque_min      <span class="pu">Int</span>   @default(5)
+  pedidos          <span class="cl">Pedido</span>[]
+  compras          <span class="cl">Compra</span>[]
+}
+
+<span class="kw">model</span> <span class="cl">Pedido</span> {
+  id             <span class="pu">Int</span>       @id @default(autoincrement())
+  material       <span class="cl">Material</span>  @relation(fields: [material_id], references: [id])
+  material_id    <span class="pu">Int</span>
+  quantidade     <span class="pu">Int</span>
+  motivo         <span class="pu">String</span>
+  status         <span class="cl">StatusPedido</span> @default(PENDENTE)
+  motivo_negacao <span class="pu">String</span>?
+  pedido_chegou  <span class="pu">Boolean</span>  @default(false)
+  solicitante    <span class="cl">Usuario</span>  @relation(<span class="str">"Solicitante"</span>, fields: [solicitante_id], references: [id])
+  solicitante_id <span class="pu">Int</span>
+  aprovador      <span class="cl">Usuario</span>? @relation(<span class="str">"Aprovador"</span>, fields: [aprovador_id], references: [id])
+  aprovador_id   <span class="pu">Int</span>?
+  data_pedido    <span class="pu">DateTime</span> @default(now())
+  data_resposta  <span class="pu">DateTime</span>?
+}
+
+<span class="kw">model</span> <span class="cl">Compra</span> {
+  id          <span class="pu">Int</span>      @id @default(autoincrement())
+  material    <span class="cl">Material</span> @relation(fields: [material_id], references: [id])
+  material_id <span class="pu">Int</span>
+  quantidade  <span class="pu">Int</span>
+  valor_total <span class="pu">Float</span>
+  data        <span class="pu">DateTime</span> @default(now())
+}
+
+<span class="kw">enum</span> <span class="cl">Perfil</span>      { ADMIN EDUCADOR }
+<span class="kw">enum</span> <span class="cl">StatusPedido</span> { PENDENTE APROVADO NEGADO }</pre></div>
+  </section>
+
+  <!-- MIGRATION -->
+  <section id="migration">
+    <p class="stag">05 — Migration</p>
+    <h3>Rodar o Banco</h3>
+    <p class="sdesc">Comandos do dia a dia com o Prisma.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>terminal</div>
+    <pre><span class="cm"># Criar as tabelas no banco (primeira vez ou ao alterar o schema)</span>
+<span class="kw">npx</span> prisma migrate dev --name init
+
+<span class="cm"># Ver o banco numa interface visual</span>
+<span class="kw">npx</span> prisma studio
+
+<span class="cm"># Gerar o client após alterar o schema</span>
+<span class="kw">npx</span> prisma generate</pre></div>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>como usar o Prisma nos controllers</div>
+    <pre><span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="str">'@prisma/client'</span>
+<span class="kw">const</span> prisma = <span class="kw">new</span> PrismaClient()
+
+<span class="cm">// Buscar todos</span>
+<span class="kw">const</span> materiais = <span class="kw">await</span> prisma.material.findMany()
+
+<span class="cm">// Buscar um por ID</span>
+<span class="kw">const</span> m = <span class="kw">await</span> prisma.material.findUnique({ where: { id: <span class="num">1</span> } })
+
+<span class="cm">// Criar</span>
+<span class="kw">const</span> novo = <span class="kw">await</span> prisma.material.create({ data: { nome, categoria, unidade } })
+
+<span class="cm">// Atualizar</span>
+<span class="kw">await</span> prisma.material.update({ where: { id }, data: { nome } })
+
+<span class="cm">// Deletar</span>
+<span class="kw">await</span> prisma.material.delete({ where: { id } })</pre></div>
+  </section>
+
+  <!-- JWT -->
+  <section id="jwt">
+    <p class="stag">06 — Autenticação</p>
+    <h3>JWT — Gerar e Verificar Token</h3>
+    <p class="sdesc">No login, gere o token com os dados do usuário. No frontend ele será enviado no header de cada requisição.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/controllers/auth.controller.js</div>
+    <pre><span class="kw">import</span> bcrypt <span class="kw">from</span> <span class="str">'bcryptjs'</span>
+<span class="kw">import</span> jwt <span class="kw">from</span> <span class="str">'jsonwebtoken'</span>
+<span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="str">'@prisma/client'</span>
+<span class="kw">const</span> prisma = <span class="kw">new</span> PrismaClient()
+
+<span class="kw">export async function</span> <span class="fn">login</span>(req, res) {
+  <span class="kw">const</span> { email, senha } = req.body
+
+  <span class="kw">const</span> usuario = <span class="kw">await</span> prisma.usuario.findUnique({ where: { email } })
+  <span class="kw">if</span> (!usuario) <span class="kw">return</span> res.status(<span class="num">401</span>).json({ mensagem: <span class="str">'Email não encontrado'</span> })
+
+  <span class="kw">const</span> senhaOk = <span class="kw">await</span> bcrypt.compare(senha, usuario.senha_hash)
+  <span class="kw">if</span> (!senhaOk) <span class="kw">return</span> res.status(<span class="num">401</span>).json({ mensagem: <span class="str">'Senha incorreta'</span> })
+
+  <span class="kw">const</span> token = jwt.sign(
+    { id: usuario.id, perfil: usuario.perfil },
+    process.env.<span class="pu">JWT_SECRET</span>,
+    { expiresIn: <span class="str">'7d'</span> }
+  )
+
+  <span class="kw">return</span> res.json({
+    token,
+    usuario: { id: usuario.id, nome: usuario.nome, perfil: usuario.perfil }
+  })
+}
+
+<span class="kw">export async function</span> <span class="fn">register</span>(req, res) {
+  <span class="kw">const</span> { nome, email, senha, perfil, telefone_zap } = req.body
+  <span class="kw">const</span> hash = <span class="kw">await</span> bcrypt.hash(senha, <span class="num">10</span>)
+  <span class="kw">const</span> usuario = <span class="kw">await</span> prisma.usuario.create({
+    data: { nome, email, senha_hash: hash, perfil, telefone_zap }
+  })
+  <span class="kw">return</span> res.status(<span class="num">201</span>).json({ id: usuario.id, nome: usuario.nome })
+}</pre></div>
+  </section>
+
+  <!-- MIDDLEWARE AUTH -->
+  <section id="middleware">
+    <p class="stag">07 — Middleware</p>
+    <h3>Middleware de Autenticação</h3>
+    <p class="sdesc">Valida se o token JWT é válido antes de deixar acessar as rotas protegidas.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/middlewares/auth.middleware.js</div>
+    <pre><span class="kw">import</span> jwt <span class="kw">from</span> <span class="str">'jsonwebtoken'</span>
+
+<span class="kw">export function</span> <span class="fn">autenticar</span>(req, res, next) {
+  <span class="kw">const</span> authHeader = req.headers.authorization
+
+  <span class="kw">if</span> (!authHeader || !authHeader.startsWith(<span class="str">'Bearer '</span>)) {
+    <span class="kw">return</span> res.status(<span class="num">401</span>).json({ mensagem: <span class="str">'Token não informado'</span> })
+  }
+
+  <span class="kw">const</span> token = authHeader.split(<span class="str">' '</span>)[<span class="num">1</span>]
+
+  <span class="kw">try</span> {
+    <span class="kw">const</span> payload = jwt.verify(token, process.env.<span class="pu">JWT_SECRET</span>)
+    req.usuario = payload <span class="cm">// { id, perfil }</span>
+    next()
+  } <span class="kw">catch</span> {
+    <span class="kw">return</span> res.status(<span class="num">401</span>).json({ mensagem: <span class="str">'Token inválido ou expirado'</span> })
+  }
+}</pre></div>
+  </section>
+
+  <!-- MIDDLEWARE PERFIL -->
+  <section id="perfil">
+    <p class="stag">08 — Permissões</p>
+    <h3>Middleware de Perfil</h3>
+    <p class="sdesc">Usa depois do <code>autenticar</code> para bloquear rotas que só admin pode acessar.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/middlewares/perfil.middleware.js</div>
+    <pre><span class="kw">export function</span> <span class="fn">somenteAdmin</span>(req, res, next) {
+  <span class="kw">if</span> (req.usuario.perfil !== <span class="str">'ADMIN'</span>) {
+    <span class="kw">return</span> res.status(<span class="num">403</span>).json({ mensagem: <span class="str">'Acesso negado. Somente administradores.'</span> })
+  }
+  next()
+}</pre></div>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>como usar nas rotas</div>
+    <pre><span class="kw">import</span> { autenticar } <span class="kw">from</span> <span class="str">'../middlewares/auth.middleware.js'</span>
+<span class="kw">import</span> { somenteAdmin } <span class="kw">from</span> <span class="str">'../middlewares/perfil.middleware.js'</span>
+
+<span class="cm">// Rota pública — sem proteção</span>
+router.post(<span class="str">'/login'</span>, login)
+
+<span class="cm">// Rota autenticada — qualquer usuário logado</span>
+router.get(<span class="str">'/materiais'</span>, autenticar, listarMateriais)
+
+<span class="cm">// Rota restrita — só admin</span>
+router.post(<span class="str">'/materiais'</span>, autenticar, somenteAdmin, criarMaterial)
+router.delete(<span class="str">'/materiais/:id'</span>, autenticar, somenteAdmin, removerMaterial)</pre></div>
+  </section>
+
+  <!-- ROTAS -->
+  <section id="rotas">
+    <p class="stag">09 — Rotas</p>
+    <h3>Estrutura de Rotas</h3>
+    <p class="sdesc">Cada recurso tem seu arquivo de rotas. O app.js registra todos.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/routes/materiais.routes.js</div>
+    <pre><span class="kw">import</span> { Router } <span class="kw">from</span> <span class="str">'express'</span>
+<span class="kw">import</span> { autenticar } <span class="kw">from</span> <span class="str">'../middlewares/auth.middleware.js'</span>
+<span class="kw">import</span> { somenteAdmin } <span class="kw">from</span> <span class="str">'../middlewares/perfil.middleware.js'</span>
+<span class="kw">import</span> * <span class="kw">as</span> ctrl <span class="kw">from</span> <span class="str">'../controllers/materiais.controller.js'</span>
+
+<span class="kw">const</span> router = Router()
+
+router.get(<span class="str">'/'</span>,       autenticar,              ctrl.listar)
+router.post(<span class="str">'/'</span>,      autenticar, somenteAdmin, ctrl.criar)
+router.put(<span class="str">'/:id'</span>,   autenticar, somenteAdmin, ctrl.editar)
+router.delete(<span class="str">'/:id'</span>,autenticar, somenteAdmin, ctrl.remover)
+
+<span class="kw">export default</span> router</pre></div>
+  </section>
+
+  <!-- CONTROLLER MATERIAIS -->
+  <section id="materiais">
+    <p class="stag">10 — Controller</p>
+    <h3>Controller de Materiais</h3>
+    <p class="sdesc">CRUD completo de materiais usando Prisma.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/controllers/materiais.controller.js</div>
+    <pre><span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="str">'@prisma/client'</span>
+<span class="kw">const</span> prisma = <span class="kw">new</span> PrismaClient()
+
+<span class="kw">export async function</span> <span class="fn">listar</span>(req, res) {
+  <span class="kw">const</span> materiais = <span class="kw">await</span> prisma.material.findMany()
+  res.json(materiais)
+}
+
+<span class="kw">export async function</span> <span class="fn">criar</span>(req, res) {
+  <span class="kw">const</span> { nome, categoria, unidade, estoque_min } = req.body
+  <span class="kw">const</span> material = <span class="kw">await</span> prisma.material.create({
+    data: { nome, categoria, unidade, estoque_min: estoque_min || <span class="num">5</span> }
+  })
+  res.status(<span class="num">201</span>).json(material)
+}
+
+<span class="kw">export async function</span> <span class="fn">editar</span>(req, res) {
+  <span class="kw">const</span> { id } = req.params
+  <span class="kw">const</span> material = <span class="kw">await</span> prisma.material.update({
+    where: { id: <span class="pu">Number</span>(id) },
+    data: req.body
+  })
+  res.json(material)
+}
+
+<span class="kw">export async function</span> <span class="fn">remover</span>(req, res) {
+  <span class="kw">await</span> prisma.material.delete({ where: { id: <span class="pu">Number</span>(req.params.id) } })
+  res.status(<span class="num">204</span>).send()
+}</pre></div>
+  </section>
+
+  <!-- CONTROLLER PEDIDOS -->
+  <section id="pedidos">
+    <p class="stag">11 — Controller</p>
+    <h3>Controller de Pedidos</h3>
+    <p class="sdesc">Criar, aprovar, negar e marcar chegada — com WhatsApp automático no chegou.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/controllers/pedidos.controller.js</div>
+    <pre><span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="str">'@prisma/client'</span>
+<span class="kw">import</span> { notificarPedidoChegou } <span class="kw">from</span> <span class="str">'../services/whatsapp.service.js'</span>
+<span class="kw">const</span> prisma = <span class="kw">new</span> PrismaClient()
+
+<span class="kw">export async function</span> <span class="fn">listar</span>(req, res) {
+  <span class="kw">const</span> pedidos = <span class="kw">await</span> prisma.pedido.findMany({
+    include: { material: <span class="kw">true</span>, solicitante: <span class="kw">true</span> },
+    orderBy: { data_pedido: <span class="str">'desc'</span> }
+  })
+  res.json(pedidos)
+}
+
+<span class="kw">export async function</span> <span class="fn">meusPedidos</span>(req, res) {
+  <span class="kw">const</span> pedidos = <span class="kw">await</span> prisma.pedido.findMany({
+    where: { solicitante_id: req.usuario.id },
+    include: { material: <span class="kw">true</span> },
+    orderBy: { data_pedido: <span class="str">'desc'</span> }
+  })
+  res.json(pedidos)
+}
+
+<span class="kw">export async function</span> <span class="fn">criar</span>(req, res) {
+  <span class="kw">const</span> { material_id, quantidade, motivo } = req.body
+  <span class="kw">if</span> (!motivo) <span class="kw">return</span> res.status(<span class="num">400</span>).json({ mensagem: <span class="str">'Motivo é obrigatório'</span> })
+  <span class="kw">const</span> pedido = <span class="kw">await</span> prisma.pedido.create({
+    data: { material_id, quantidade, motivo, solicitante_id: req.usuario.id }
+  })
+  res.status(<span class="num">201</span>).json(pedido)
+}
+
+<span class="kw">export async function</span> <span class="fn">aprovar</span>(req, res) {
+  <span class="kw">const</span> pedido = <span class="kw">await</span> prisma.pedido.update({
+    where: { id: <span class="pu">Number</span>(req.params.id) },
+    data: { status: <span class="str">'APROVADO'</span>, aprovador_id: req.usuario.id, data_resposta: <span class="kw">new</span> Date() }
+  })
+  res.json(pedido)
+}
+
+<span class="kw">export async function</span> <span class="fn">negar</span>(req, res) {
+  <span class="kw">const</span> { motivo_negacao } = req.body
+  <span class="kw">if</span> (!motivo_negacao) <span class="kw">return</span> res.status(<span class="num">400</span>).json({ mensagem: <span class="str">'Motivo da negação é obrigatório'</span> })
+  <span class="kw">const</span> pedido = <span class="kw">await</span> prisma.pedido.update({
+    where: { id: <span class="pu">Number</span>(req.params.id) },
+    data: { status: <span class="str">'NEGADO'</span>, motivo_negacao, aprovador_id: req.usuario.id, data_resposta: <span class="kw">new</span> Date() }
+  })
+  res.json(pedido)
+}
+
+<span class="kw">export async function</span> <span class="fn">chegou</span>(req, res) {
+  <span class="kw">const</span> pedido = <span class="kw">await</span> prisma.pedido.update({
+    where: { id: <span class="pu">Number</span>(req.params.id) },
+    data: { pedido_chegou: <span class="kw">true</span> },
+    include: { solicitante: <span class="kw">true</span>, material: <span class="kw">true</span> }
+  })
+
+  <span class="cm">// Dispara WhatsApp se o solicitante tiver número cadastrado</span>
+  <span class="kw">if</span> (pedido.solicitante.telefone_zap) {
+    <span class="kw">await</span> notificarPedidoChegou(
+      pedido.solicitante.telefone_zap,
+      pedido.solicitante.nome,
+      pedido.material.nome
+    )
+  }
+
+  res.json(pedido)
+}</pre></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard">
+    <p class="stag">12 — Controller</p>
+    <h3>Controller do Dashboard</h3>
+    <p class="sdesc">Retorna um resumo do estoque para os cards da tela inicial.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/controllers/dashboard.controller.js</div>
+    <pre><span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="str">'@prisma/client'</span>
+<span class="kw">const</span> prisma = <span class="kw">new</span> PrismaClient()
+
+<span class="kw">export async function</span> <span class="fn">resumo</span>(req, res) {
+  <span class="kw">const</span> [totalMateriais, pedidosPendentes, materiaisBaixos] = <span class="kw">await</span> Promise.all([
+    prisma.material.count(),
+    prisma.pedido.count({ where: { status: <span class="str">'PENDENTE'</span> } }),
+    prisma.material.findMany({
+      where: { quantidade_atual: { lte: prisma.material.fields.estoque_min } }
+    })
+  ])
+
+  res.json({
+    totalMateriais,
+    pedidosPendentes,
+    estoqueBaixo: materiaisBaixos.length,
+    alertas: materiaisBaixos.map(m =&gt; m.nome)
+  })
+}</pre></div>
+  </section>
+
+  <!-- GROQ -->
+  <section id="groq">
+    <p class="stag">13 — IA</p>
+    <h3>Integração com Groq</h3>
+    <p class="sdesc">Crie a chave gratuita em <code>console.groq.com</code> e use o modelo LLaMA 3.3 70B.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/services/groq.service.js</div>
+    <pre><span class="kw">import</span> Groq <span class="kw">from</span> <span class="str">'groq-sdk'</span>
+<span class="kw">const</span> groq = <span class="kw">new</span> Groq({ apiKey: process.env.<span class="pu">GROQ_API_KEY</span> })
+
+<span class="kw">export async function</span> <span class="fn">chatEstoque</span>(mensagem, contextoEstoque) {
+  <span class="kw">const</span> resposta = <span class="kw">await</span> groq.chat.completions.create({
+    model: <span class="str">'llama-3.3-70b-versatile'</span>,
+    messages: [
+      {
+        role: <span class="str">'system'</span>,
+        content: <span class="str">`Você é um assistente de gestão de estoque escolar.
+Dados atuais do estoque:\n${contextoEstoque}
+Responda de forma objetiva e em português.`</span>
+      },
+      { role: <span class="str">'user'</span>, content: mensagem }
+    ]
+  })
+  <span class="kw">return</span> resposta.choices[<span class="num">0</span>].message.content
+}
+
+<span class="kw">export async function</span> <span class="fn">sugerirCompras</span>(materiais) {
+  <span class="kw">const</span> lista = materiais
+    .map(m =&gt; <span class="str">`${m.nome}: ${m.quantidade_atual}/${m.estoque_min}`</span>)
+    .join(<span class="str">'\n'</span>)
+  <span class="kw">return</span> chatEstoque(<span class="str">'Quais materiais preciso comprar com urgência?'</span>, lista)
+}</pre></div>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/controllers/ia.controller.js</div>
+    <pre><span class="kw">import</span> { PrismaClient } <span class="kw">from</span> <span class="str">'@prisma/client'</span>
+<span class="kw">import</span> { chatEstoque, sugerirCompras } <span class="kw">from</span> <span class="str">'../services/groq.service.js'</span>
+<span class="kw">const</span> prisma = <span class="kw">new</span> PrismaClient()
+
+<span class="kw">export async function</span> <span class="fn">chat</span>(req, res) {
+  <span class="kw">const</span> { mensagem } = req.body
+  <span class="kw">const</span> materiais = <span class="kw">await</span> prisma.material.findMany()
+  <span class="kw">const</span> ctx = materiais.map(m =&gt; <span class="str">`${m.nome}: ${m.quantidade_atual} ${m.unidade}`</span>).join(<span class="str">'\n'</span>)
+  <span class="kw">const</span> resposta = <span class="kw">await</span> chatEstoque(mensagem, ctx)
+  res.json({ resposta })
+}
+
+<span class="kw">export async function</span> <span class="fn">sugestoes</span>(req, res) {
+  <span class="kw">const</span> materiais = <span class="kw">await</span> prisma.material.findMany()
+  <span class="kw">const</span> resposta = <span class="kw">await</span> sugerirCompras(materiais)
+  res.json({ resposta })
+}</pre></div>
+  </section>
+
+  <!-- WHATSAPP -->
+  <section id="whatsapp">
+    <p class="stag">14 — WhatsApp</p>
+    <h3>Notificação via WhatsApp</h3>
+    <p class="sdesc">Usando a Evolution API (self-hosted e gratuita). Configure uma instância conectada ao celular.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>src/services/whatsapp.service.js</div>
+    <pre><span class="kw">export async function</span> <span class="fn">notificarPedidoChegou</span>(telefone, nome, material) {
+  <span class="kw">try</span> {
+    <span class="kw">await</span> fetch(<span class="str">`${process.env.EVOLUTION_URL}/message/sendText/stockescola`</span>, {
+      method: <span class="str">'POST'</span>,
+      headers: {
+        <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+        <span class="str">'apikey'</span>: process.env.<span class="pu">EVOLUTION_API_KEY</span>
+      },
+      body: JSON.stringify({
+        number: telefone,   <span class="cm">// ex: "5511999999999"</span>
+        text: <span class="str">`Olá ${nome}! ✅\nSeu pedido de *${material}* chegou.\nDirija-se à coordenação para retirada.`</span>
+      })
+    })
+  } <span class="kw">catch</span> (err) {
+    <span class="cm">// Não quebra o fluxo principal se o WhatsApp falhar</span>
+    console.error(<span class="str">'Erro ao enviar WhatsApp:'</span>, err.message)
+  }
+}</pre></div>
+    <div class="tip tip-blue">💡 O número deve ser no formato <code>5511999999999</code> — código do país + DDD + número, sem espaços ou símbolos.</div>
+  </section>
+
+  <!-- ERROS -->
+  <section id="erros">
+    <p class="stag">15 — Qualidade</p>
+    <h3>Padrão de Erros</h3>
+    <p class="sdesc">Sempre use try/catch nos controllers e retorne mensagens claras.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>padrão de controller com try/catch</div>
+    <pre><span class="kw">export async function</span> <span class="fn">criar</span>(req, res) {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> resultado = <span class="kw">await</span> prisma.material.create({ data: req.body })
+    <span class="kw">return</span> res.status(<span class="num">201</span>).json(resultado)
+  } <span class="kw">catch</span> (err) {
+    console.error(err)
+    <span class="kw">return</span> res.status(<span class="num">500</span>).json({ mensagem: <span class="str">'Erro interno do servidor'</span> })
+  }
+}</pre></div>
+    <table class="tbl" style="margin-top:20px">
+      <tr><th>Status</th><th>Quando usar</th></tr>
+      <tr><td><code>200</code></td><td>Sucesso (GET, PUT)</td></tr>
+      <tr><td><code>201</code></td><td>Criado com sucesso (POST)</td></tr>
+      <tr><td><code>204</code></td><td>Deletado com sucesso (DELETE)</td></tr>
+      <tr><td><code>400</code></td><td>Dados inválidos ou faltando</td></tr>
+      <tr><td><code>401</code></td><td>Não autenticado (token inválido)</td></tr>
+      <tr><td><code>403</code></td><td>Sem permissão (ex: educador em rota admin)</td></tr>
+      <tr><td><code>404</code></td><td>Recurso não encontrado</td></tr>
+      <tr><td><code>500</code></td><td>Erro inesperado no servidor</td></tr>
+    </table>
+  </section>
+
+  <!-- ENV -->
+  <section id="env">
+    <p class="stag">16 — Configuração</p>
+    <h3>Variáveis de Ambiente</h3>
+    <p class="sdesc">Crie o arquivo <code>.env</code> na raiz do backend com essas variáveis.</p>
+    <div class="cb"><div class="ch"><div class="cd" style="background:#ef4444"></div><div class="cd" style="background:#f59e0b"></div><div class="cd" style="background:#22c55e"></div>.env</div>
+    <pre><span class="cm"># Banco de dados</span>
+<span class="str">DATABASE_URL</span>=<span class="num">"postgresql://usuario:senha@localhost:5432/stockescola"</span>
+
+<span class="cm"># JWT — coloque qualquer string longa e aleatória</span>
+<span class="str">JWT_SECRET</span>=<span class="num">"uma_string_aleatoria_longa_aqui_123"</span>
+
+<span class="cm"># Porta do servidor</span>
+<span class="str">PORT</span>=<span class="num">3333</span>
+
+<span class="cm"># Groq — crie grátis em console.groq.com</span>
+<span class="str">GROQ_API_KEY</span>=<span class="num">"gsk_..."</span>
+
+<span class="cm"># Evolution API (WhatsApp)</span>
+<span class="str">EVOLUTION_URL</span>=<span class="num">"http://localhost:8080"</span>
+<span class="str">EVOLUTION_API_KEY</span>=<span class="num">"sua_chave_aqui"</span></pre></div>
+    <div class="tip tip-red">⚠️ <strong>NUNCA</strong> suba o <code>.env</code> pro GitHub. Adicione <code>.env</code> ao <code>.gitignore</code> antes do primeiro commit.</div>
+  </section>
+
+</main>
+
+<script>
+  const secs = document.querySelectorAll('section,.hero');
+  const links = document.querySelectorAll('nav a');
+  const obs = new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector('nav a[href="#'+x.target.id+'"]');if(a)a.classList.add('active');}});},{threshold:0.3});
+  secs.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
